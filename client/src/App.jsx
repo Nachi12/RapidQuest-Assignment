@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Login.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import DocumentDetail from './components/DocumentDetail.jsx';
+import MentionsDashboard from './pages/MentionsDashboard.jsx';
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
@@ -37,6 +38,7 @@ function App() {
           path="/document/:id"
           element={token ? <DocumentDetail user={user} /> : <Navigate to="/login" />}
         />
+        <Route path="/mentions" element={token ? <MentionsDashboard /> : <Navigate to="/login" />} />
       </Routes>
     </div>
   );

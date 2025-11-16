@@ -9,11 +9,24 @@ import uploadRoutes from './routes/upload.js';
 import searchRoutes from './routes/search.js';
 import documentRoutes from './routes/documents.js';
 import alertRoutes from './routes/alerts.js';
+import mentionRoutes from './routes/mentions.js';  // ← ADD THIS
 import { jwtMiddleware } from './utils/jwt.js';
 import { logger } from './utils/logger.js';
 import config from './config.js';
 import { initializeQueue } from './queue/processor.js';
 import { setupSocketIO } from './services/alertService.js';
+import { setupMentionSocketEvents } from './utils/socketEvents.js';  // ← ADD THIS
+import {
+  setupMentionSocketEvents,
+  startSpikeDetection,
+  startMentionSimulation,
+  stopMentionSimulation,
+  stopSpikeDetection,
+  emitNewMention,
+  emitSpikeAlert,
+  getSocketStats,
+} from './utils/socketEvents.js';
+
 
 dotenv.config();
 
@@ -45,6 +58,7 @@ app.use('/api/upload', jwtMiddleware, uploadRoutes);
 app.use('/api/search', jwtMiddleware, searchRoutes);
 app.use('/api/documents', jwtMiddleware, documentRoutes);
 app.use('/api/alerts', jwtMiddleware, alertRoutes);
+app.use('/api/mentions', mentionRoutes);  // ← ADD THIS
 
 // Error handling
 app.use((err, req, res, next) => {
@@ -57,6 +71,7 @@ app.use((err, req, res, next) => {
 
 // Socket.io setup
 setupSocketIO(io);
+setupMentionSocketEvents(io);  // ← ADD THIS
 
 // Connect to MongoDB
 const connectDB = async () => {
